@@ -1,0 +1,59 @@
+#pragma once
+
+// Felles innstillinger. Funksjoner slås på med -D FEATURE_... i platformio.ini.
+// Alt her kan overstyres med -D i build_flags.
+
+#include <Arduino.h>
+
+#ifndef HOSTNAME
+#define HOSTNAME "SensESP-apagg"
+#endif
+
+#ifndef OTA_PASSWORD
+#define OTA_PASSWORD "OTAord"
+#endif
+
+// ---- ADS1115 (I2C: SDA = 21, SCL = 22) ------------------------------------
+// ADS_CHANNELS er en bitmaske: bit 0 = A0 ... bit 3 = A3 (0x0F = alle).
+#ifndef ADS_CHANNELS
+#define ADS_CHANNELS 0x0F
+#endif
+#ifndef ADS_SK_PREFIX
+#define ADS_SK_PREFIX "electrical.ads"
+#endif
+#ifndef ADS_SCALE
+#define ADS_SCALE 0.002065
+#endif
+#ifndef ADS_INTERVAL_MS
+#define ADS_INTERVAL_MS 1000
+#endif
+
+// ---- Pumpe ---------------------------------------------------------------
+#ifndef PUMP_IN1_PIN
+#define PUMP_IN1_PIN 13
+#endif
+#ifndef PUMP_IN2_PIN
+#define PUMP_IN2_PIN 14
+#endif
+#ifndef RPM_PIN
+#define RPM_PIN 25
+#endif
+
+// ---- Lampe ---------------------------------------------------------------
+#ifndef PIN_WS2812B
+#define PIN_WS2812B 33
+#endif
+#ifndef NUM_PIXELS
+#define NUM_PIXELS 60
+#endif
+#ifndef PIR_PIN
+#define PIR_PIN 13
+#endif
+
+// ---- Klima ---------------------------------------------------------------
+#ifndef DHT_PIN
+#define DHT_PIN 5
+#endif
+#ifndef ONEWIRE_PIN
+#define ONEWIRE_PIN 4
+#endif

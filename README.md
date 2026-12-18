@@ -1,0 +1,46 @@
+# SensESP-apagg
+
+Pumpe-monitor og smart-lampe i ett SensESP-prosjekt for ESP32.
+
+Samme kode brukes på flere ESP32-kort. Hvert kort har et eget oppsett (`[env:...]` i `platformio.ini`) som slår på de funksjonene det skal ha.
+
+## Oppsett
+
+| Env      | Funksjoner                                                      |
+|----------|-----------------------------------------------------------------|
+| `pumpe`  | ADS1115 (A0–A3), 2 digitale innganger, RPM-teller               |
+| `lampe`  | WS2812B + PIR, DHT22, 1-Wire (4 følere), OLED, ADS1115          |
+
+```
+pio run -e pumpe              # bygg
+pio run -e lampe -t upload    # bygg og last opp
+```
+
+## Pinner
+
+| Funksjon               | Pinne  | Innstilling      |
+|------------------------|--------|------------------|
+| I2C (ADS1115, OLED)    | 21/22  | SDA/SCL          |
+| Pumpe, digital inn 1   | 13     | `PUMP_IN1_PIN`   |
+| Pumpe, digital inn 2   | 14     | `PUMP_IN2_PIN`   |
+| RPM-teller             | 25     | `RPM_PIN`        |
+| WS2812B                | 33     | `PIN_WS2812B`    |
+| PIR                    | 13     | `PIR_PIN`        |
+| DHT22                  | 5      | `DHT_PIN`        |
+| 1-Wire                 | 4      | `ONEWIRE_PIN`    |
+
+Pinnene kan endres med `-D NAVN=verdi` i `build_flags`. Pumpe og PIR bruker begge GPIO 13, så de kan ikke være på samme kort uten at en av dem flyttes.
+
+## ADS1115
+
+`ADS_CHANNELS` er en bitmaske som velger hvilke kanaler som brukes (`0x0F` = A0–A3, `0x03` = bare A0 og A1). Signal K-stien settes med `ADS_SK_PREFIX`, og skaleringen med `ADS_SCALE`.
+
+## OTA-passord
+
+Standardpassordet er `OTAord`. Sett eget passord med `-D OTA_PASSWORD=\"...\"` i `build_flags`.
+
+## Legge til en ny funksjon
+
+1. Lag `src/ny.cpp` med en `setup_ny()`, og en tom variant for når funksjonen er av.
+2. Legg `setup_ny()` i `src/features.h` og kall den i `main.cpp`.
+3. Slå den på med `-D FEATURE_NY` i det oppsettet som skal ha den.
