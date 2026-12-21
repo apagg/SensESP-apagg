@@ -6,6 +6,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 ENVS=(lampe pumpe)
+# Lokal innstilling (ikke i git): lag .apagg.env med f.eks. PORT=/dev/cu.usbserial-0001
+if [ -z "${PORT:-}" ] && [ -f .apagg.env ]; then
+  # shellcheck disable=SC1091
+  . ./.apagg.env
+fi
 DEFAULT_ENV="${APAGG_ENV:-lampe}"
 VENV=".venv"
 
@@ -94,11 +99,24 @@ try:
     devices = json.load(sys.stdin)
 except Exception:
     devices = []
+seen = {}
 for d in devices:
     port = d.get("port", "")
     if any(x in port for x in ("Bluetooth", "debug-console", "wlan-debug")):
         continue
-    print(port + "\t" + d.get("description", "").replace("\t", " "))
+    hwid = d.get("hwid", "n/a")
+    desc = d.get("description", "").replace("\t", " ")
+    if hwid.startswith("USB VID:PID="):
+        info = hwid[len("USB VID:PID="):]
+    else:
+        info = ""
+    # Samme enhet kan ha flere portnavn (f.eks. usbserial-* og SLAB_USBtoUART).
+    # Behold ett per enhet, og foretrekk usbserial-navnet.
+    key = hwid if hwid != "n/a" else port
+    if key not in seen or ("usbserial" in port and "usbserial" not in seen[key][0]):
+        seen[key] = (port, (desc + "  " + info).strip())
+for port, text in seen.values():
+    print(port + "\t" + text)
 ' 2>/dev/null || true)
 
   if [ -z "$entries" ]; then
