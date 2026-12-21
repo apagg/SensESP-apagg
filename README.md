@@ -29,7 +29,7 @@ Scriptet `apagg.sh` pakker inn PlatformIO og installerer det selv i `.venv` hvis
 ./apagg.sh ports                     # vis serielle porter
 ```
 
-Velg port med `PORT=/dev/cu.usbserial-0001 ./apagg.sh upload`. OTA-passord settes med `OTA_PASSWORD=...` (standard `OTAord`), og må være det samme som i firmwaren. Standardoppsett er `lampe`. Det kan endres med `APAGG_ENV=pumpe`.
+Er det flere serielle enheter tilkoblet, får du velge fra en liste. Du kan også velge port selv med `PORT=/dev/cu.usbserial-0001 ./apagg.sh upload`. OTA-passord settes med `OTA_PASSWORD=...` (standard `OTAord`), og må være det samme som i firmwaren. Standardoppsett er `lampe`. Det kan endres med `APAGG_ENV=pumpe`.
 
 ## Pinner
 
