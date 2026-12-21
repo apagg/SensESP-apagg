@@ -54,6 +54,11 @@
 #ifndef DHT_PIN
 #define DHT_PIN 5
 #endif
+// Valgfritt: GPIO som gir strøm til DHT22, så sensoren kan slås av og på hvis
+// den låser seg. -1 = ikke i bruk (sensoren har fast strøm).
+#ifndef DHT_POWER_PIN
+#define DHT_POWER_PIN -1
+#endif
 #ifndef ONEWIRE_PIN
 #define ONEWIRE_PIN 4
 #endif

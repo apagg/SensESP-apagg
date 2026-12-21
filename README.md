@@ -50,6 +50,10 @@ Pinnene kan endres med `-D NAVN=verdi` i `build_flags`. Pumpe og PIR bruker begg
 
 `ADS_CHANNELS` er en bitmaske som velger hvilke kanaler som brukes (`0x0F` = A0–A3, `0x03` = bare A0 og A1). Signal K-stien settes med `ADS_SK_PREFIX`, og skaleringen med `ADS_SCALE`.
 
+## DHT22
+
+Målinger som feiler (`NaN`) sendes aldri til Signal K, og verdier utenfor sensorens spesifikasjon (-40..80 °C, 0..100 % RH) forkastes. Etter 5 mislykkede målinger på rad forsøker koden å vekke sensoren. Hvis DHT22 får strøm fra en GPIO, kan den slås av og på: sett `-D DHT_POWER_PIN=26` i `build_flags` og koble sensorens VCC til den pinnen. Et 4,7–10 kΩ pull-up-motstand mellom datalinjen og 3,3 V anbefales.
+
 ## OTA-passord
 
 Standardpassordet er `OTAord`. Sett eget passord med `-D OTA_PASSWORD=\"...\"` i `build_flags`.
