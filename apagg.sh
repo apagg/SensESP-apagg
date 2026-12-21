@@ -6,6 +6,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 ENVS=(lampe pumpe)
+# Lokal innstilling (ikke i git): lag .apagg.env med f.eks. PORT=/dev/cu.usbserial-0001
+if [ -z "${PORT:-}" ] && [ -f .apagg.env ]; then
+  # shellcheck disable=SC1091
+  . ./.apagg.env
+fi
 DEFAULT_ENV="${APAGG_ENV:-lampe}"
 VENV=".venv"
 
@@ -30,8 +35,10 @@ Eksempler:
   ./apagg.sh flash
   ./apagg.sh ota lampe 192.168.1.50
 
+Seriell port: er det flere enheter, får du velge fra en liste. Eller bruk:
+  PORT=/dev/cu.usbserial-0001 ./apagg.sh upload   Velg seriell port selv
+
 Valgfritt:
-  PORT=/dev/cu.usbserial-0001 ./apagg.sh upload   Velg seriell port
   OTA_PASSWORD=hemmelig ./apagg.sh ota lampe IP   OTA-passord (standard: OTAord)
 EOF
 }
@@ -80,6 +87,75 @@ port_args() {
   fi
 }
 
+# Velg seriell port. Bruker PORT hvis den er satt. Ellers: én port brukes
+# automatisk, og er det flere, får du velge fra en liste.
+choose_port() {
+  [ -n "${PORT:-}" ] && return 0
+
+  local entries
+  entries=$("$PIO" device list --serial --json-output 2>/dev/null | python3 -c '
+import json, sys
+try:
+    devices = json.load(sys.stdin)
+except Exception:
+    devices = []
+seen = {}
+for d in devices:
+    port = d.get("port", "")
+    if any(x in port for x in ("Bluetooth", "debug-console", "wlan-debug")):
+        continue
+    hwid = d.get("hwid", "n/a")
+    desc = d.get("description", "").replace("\t", " ")
+    if hwid.startswith("USB VID:PID="):
+        info = hwid[len("USB VID:PID="):]
+    else:
+        info = ""
+    # Samme enhet kan ha flere portnavn (f.eks. usbserial-* og SLAB_USBtoUART).
+    # Behold ett per enhet, og foretrekk usbserial-navnet.
+    key = hwid if hwid != "n/a" else port
+    if key not in seen or ("usbserial" in port and "usbserial" not in seen[key][0]):
+        seen[key] = (port, (desc + "  " + info).strip())
+for port, text in seen.values():
+    print(port + "\t" + text)
+' 2>/dev/null || true)
+
+  if [ -z "$entries" ]; then
+    echo "Fant ingen seriell enhet. Sjekk kabelen, eller bruk PORT=/dev/... ./apagg.sh ..."
+    return 1
+  fi
+
+  local ports=() descs=() port desc
+  while IFS=$'\t' read -r port desc; do
+    ports+=("$port"); descs+=("$desc")
+  done <<< "$entries"
+
+  if [ "${#ports[@]}" -eq 1 ]; then
+    PORT="${ports[0]}"
+    echo ">> Bruker $PORT (${descs[0]})"
+    return 0
+  fi
+
+  if [ ! -t 0 ]; then
+    echo "Flere serielle enheter funnet. Velg med PORT=/dev/... ./apagg.sh ..."
+    printf '  %s\n' "${ports[@]}"
+    return 1
+  fi
+
+  echo "Flere serielle enheter funnet:"
+  local i
+  for i in "${!ports[@]}"; do
+    printf '  %d) %s  %s\n' "$((i + 1))" "${ports[$i]}" "${descs[$i]}"
+  done
+  local choice
+  read -r -p "Velg enhet [1-${#ports[@]}]: " choice
+  if ! [[ "$choice" =~ ^[0-9]+$ ]] || [ "$choice" -lt 1 ] || [ "$choice" -gt "${#ports[@]}" ]; then
+    echo "Ugyldig valg."
+    return 1
+  fi
+  PORT="${ports[$((choice - 1))]}"
+  echo ">> Bruker $PORT"
+}
+
 cmd="${1:-}"
 [ -n "$cmd" ] || { usage; exit 0; }
 shift || true
@@ -97,11 +173,11 @@ case "$cmd" in
     ensure_pio; pick_env "$@"
     "$PIO" run -e "$ENV" ;;
   upload)
-    ensure_pio; pick_env "$@"
+    ensure_pio; pick_env "$@"; choose_port
     # shellcheck disable=SC2046
     "$PIO" run -e "$ENV" -t upload $(port_args) ;;
   flash)
-    ensure_pio; pick_env "$@"
+    ensure_pio; pick_env "$@"; choose_port
     # shellcheck disable=SC2046
     "$PIO" run -e "$ENV" -t upload $(port_args)
     if [ -n "${PORT:-}" ]; then
@@ -110,7 +186,7 @@ case "$cmd" in
       "$PIO" device monitor
     fi ;;
   monitor)
-    ensure_pio
+    ensure_pio; choose_port
     if [ -n "${PORT:-}" ]; then
       "$PIO" device monitor --port "$PORT"
     else
