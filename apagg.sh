@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-ENVS=(pumpe lampe)
-DEFAULT_ENV="${APAGG_ENV:-pumpe}"
+ENVS=(lampe pumpe)
+DEFAULT_ENV="${APAGG_ENV:-lampe}"
 VENV=".venv"
 
 usage() {
@@ -27,7 +27,7 @@ Oppsett: ${ENVS[*]}  (standard: $DEFAULT_ENV, kan endres med APAGG_ENV)
 
 Eksempler:
   ./apagg.sh build lampe
-  ./apagg.sh flash pumpe
+  ./apagg.sh flash
   ./apagg.sh ota lampe 192.168.1.50
 
 Valgfritt:

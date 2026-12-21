@@ -8,8 +8,8 @@ Samme kode brukes på flere ESP32-kort. Hvert kort har et eget oppsett (`[env:..
 
 | Env      | Funksjoner                                                      |
 |----------|-----------------------------------------------------------------|
-| `pumpe`  | ADS1115 (A0–A3), 2 digitale innganger, RPM-teller               |
-| `lampe`  | WS2812B + PIR, DHT22, 1-Wire (4 følere), OLED, ADS1115          |
+| `lampe`  | Hovedprogrammet (standard). WS2812B + PIR, DHT22, 1-Wire (4 følere), OLED, ADS1115 |
+| `pumpe`  | Pumpe-monitor: ADS1115 (A0–A3), 2 digitale innganger, RPM-teller |
 
 ```
 pio run -e pumpe              # bygg
@@ -21,15 +21,15 @@ pio run -e lampe -t upload    # bygg og last opp
 Scriptet `apagg.sh` pakker inn PlatformIO og installerer det selv i `.venv` hvis det mangler (krever Python 3).
 
 ```bash
-./apagg.sh build pumpe               # bygg
-./apagg.sh upload lampe              # bygg og last opp via USB
-./apagg.sh flash pumpe               # last opp og åpne serial monitor
+./apagg.sh build                     # bygg lampe (standard)
+./apagg.sh upload pumpe              # bygg pumpe og last opp via USB
+./apagg.sh flash                     # last opp lampe og åpne serial monitor
 ./apagg.sh monitor                   # bare serial monitor
 ./apagg.sh ota lampe 192.168.1.50    # last opp over WiFi
 ./apagg.sh ports                     # vis serielle porter
 ```
 
-Velg port med `PORT=/dev/cu.usbserial-0001 ./apagg.sh upload`. OTA-passord settes med `OTA_PASSWORD=...` (standard `OTAord`), og må være det samme som i firmwaren. Standardoppsett kan endres med `APAGG_ENV=lampe`.
+Velg port med `PORT=/dev/cu.usbserial-0001 ./apagg.sh upload`. OTA-passord settes med `OTA_PASSWORD=...` (standard `OTAord`), og må være det samme som i firmwaren. Standardoppsett er `lampe`. Det kan endres med `APAGG_ENV=pumpe`.
 
 ## Pinner
 
