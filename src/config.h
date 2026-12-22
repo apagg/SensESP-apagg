@@ -24,6 +24,20 @@
 #ifndef ADS_SCALE
 #define ADS_SCALE 0.002065
 #endif
+// Stiene innstillingene lagres under (web-UI). Må være lik de gamle prosjektene
+// for at lagrede innstillinger skal følge med ved oppdatering.
+#ifndef ADS_CFG_LINEAR_PREFIX
+#define ADS_CFG_LINEAR_PREFIX "/ads/"
+#endif
+#ifndef ADS_CFG_LINEAR_SUFFIX
+#define ADS_CFG_LINEAR_SUFFIX "/linear"
+#endif
+#ifndef ADS_CFG_PATH_PREFIX
+#define ADS_CFG_PATH_PREFIX "/ads/"
+#endif
+#ifndef ADS_CFG_PATH_SUFFIX
+#define ADS_CFG_PATH_SUFFIX "/path"
+#endif
 #ifndef ADS_INTERVAL_MS
 #define ADS_INTERVAL_MS 1000
 #endif

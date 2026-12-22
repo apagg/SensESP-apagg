@@ -30,9 +30,12 @@ void setup_ads() {
         ADS_INTERVAL_MS, [ch]() { return (float)ads.readADC_SingleEnded(ch); });
 
     sensor
-        ->connect_to(new Linear(ADS_SCALE, 0, "/ads/" + name + "/linear"))
-        ->connect_to(new SKOutputFloat(String(ADS_SK_PREFIX) + "." + name,
-                                       "/ads/" + name + "/path"));
+        ->connect_to(new Linear(
+            ADS_SCALE, 0,
+            String(ADS_CFG_LINEAR_PREFIX) + name + ADS_CFG_LINEAR_SUFFIX))
+        ->connect_to(new SKOutputFloat(
+            String(ADS_SK_PREFIX) + "." + name,
+            String(ADS_CFG_PATH_PREFIX) + name + ADS_CFG_PATH_SUFFIX));
   }
 }
 
