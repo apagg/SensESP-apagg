@@ -9,7 +9,7 @@
 #include "sensesp.h"
 #include "sensesp/sensors/sensor.h"
 #include "sensesp/signalk/signalk_output.h"
-#include "sensesp/transforms/transform.h"
+#include "drop_invalid.h"
 
 using namespace sensesp;
 
@@ -26,18 +26,6 @@ static float last_temp = NAN;  // Kelvin
 static float last_hum = NAN;
 static uint8_t failures = 0;
 static unsigned long hold_off_until = 0;
-
-// Slipper bare gjennom gyldige verdier. Alt som er NaN stoppes her, så
-// Signal K og databasen aldri får null.
-class DropInvalid : public Transform<float, float> {
- public:
-  DropInvalid() : Transform<float, float>("") {}
-  void set_input(float value, uint8_t input_channel = 0) override {
-    if (!isnan(value)) {
-      this->emit(value);
-    }
-  }
-};
 
 // Vekk en sensor som har låst seg. Hvis DHT_POWER_PIN er satt, slås
 // strømmen til sensoren av og på. Ellers startes bare kommunikasjonen på nytt.

@@ -54,6 +54,10 @@ Pinnene kan endres med `-D NAVN=verdi` i `build_flags`. Pumpe og PIR bruker begg
 
 Målinger som feiler (`NaN`) sendes aldri til Signal K, og verdier utenfor sensorens spesifikasjon (-40..80 °C, 0..100 % RH) forkastes. Etter 5 mislykkede målinger på rad forsøker koden å vekke sensoren. Hvis DHT22 får strøm fra en GPIO, kan den slås av og på: sett `-D DHT_POWER_PIN=26` i `build_flags` og koble sensorens VCC til den pinnen. Et 4,7–10 kΩ pull-up-motstand mellom datalinjen og 3,3 V anbefales.
 
+## BME280
+
+Temperatur, fuktighet og lufttrykk fra en BME280 på I2C (samme buss som ADS1115 og OLED: SDA = 21, SCL = 22). Slått på i `lampe`. Adressen finnes automatisk (0x76 eller 0x77), eller sett `-D BME_ADDR=0x77`. Signal K-stiene er `environment.lampe.name.bme.temperature`, `.relativeHumidity` (prosent) og `.pressure` (Pascal), og kan endres i web-UI-et eller med `-D BME_SK_PREFIX=\"...\"`. Ugyldige målinger sendes ikke, og hvis sensoren mangler, prøver koden på nytt hvert 30. sekund.
+
 ## OTA-passord
 
 Standardpassordet er `OTAord`. Sett eget passord med `-D OTA_PASSWORD=\"...\"` i `build_flags`.

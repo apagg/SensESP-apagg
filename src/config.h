@@ -76,3 +76,15 @@
 #ifndef ONEWIRE_PIN
 #define ONEWIRE_PIN 4
 #endif
+
+// ---- BME280 (I2C) --------------------------------------------------------
+// 0 = automatisk (prøver 0x76, deretter 0x77). Ellers f.eks. -D BME_ADDR=0x77
+#ifndef BME_ADDR
+#define BME_ADDR 0
+#endif
+#ifndef BME_SK_PREFIX
+#define BME_SK_PREFIX "environment.lampe.name.bme"
+#endif
+#ifndef BME_INTERVAL_MS
+#define BME_INTERVAL_MS 5000
+#endif

@@ -11,6 +11,7 @@ void setup_pump();      // FEATURE_PUMP_INPUTS, FEATURE_RPM
 void setup_lamp();      // FEATURE_LAMP
 void setup_dht();       // FEATURE_DHT
 void setup_onewire();   // FEATURE_ONEWIRE
+void setup_bme();       // FEATURE_BME
 
 #ifdef FEATURE_OLED
 // Viser to tekstlinjer på OLED-skjermen.

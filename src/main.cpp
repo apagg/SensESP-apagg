@@ -32,6 +32,7 @@ void setup() {
   apagg::setup_lamp();
   apagg::setup_dht();
   apagg::setup_onewire();
+  apagg::setup_bme();
 
   sensesp_app->start();
 }
